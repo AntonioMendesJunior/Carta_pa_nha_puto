@@ -82,37 +82,6 @@
       color: rgba(255, 240, 200, 0.84);
     }
 
-    /* Controles de zoom na lateral direita */
-    .zoom-controls {
-      position: fixed;
-      right: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 6;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .btn-zoom {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: rgba(92, 16, 28, 0.52);
-      border: 1px solid rgba(255, 212, 84, 0.42);
-      color: #ffe99e;
-      font-size: 1.05rem;
-      font-weight: 600;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
-
-    .btn-zoom:hover {
-      background: rgba(255, 204, 64, 0.25);
-      transform: scale(1.06);
-    }
-
     /* Controles na base */
     .bottom-bar {
       position: fixed;
@@ -236,11 +205,6 @@
     <h1 class="main-congrats">Parabéns pela conquista Ary</h1>
     <p class="subtitle-congrats">Pelo teu diploma e por cada passo que tens dado (dissa de preguiça)</p>
   </header>
-
-  <div class="zoom-controls" aria-label="Controle de zoom">
-    <button type="button" class="btn-zoom" id="btnZoomIn" title="Aproximar">+</button>
-    <button type="button" class="btn-zoom" id="btnZoomOut" title="Afastar">−</button>
-  </div>
 
   <div class="bottom-bar">
     <button type="button" class="btn-3d" id="btnCenter">Centralizar</button>
@@ -370,8 +334,6 @@
     const btnCenter = document.getElementById('btnCenter');
     const btnCelebrate = document.getElementById('btnCelebrate');
     const btnLetter = document.getElementById('btnLetter');
-    const btnZoomIn = document.getElementById('btnZoomIn');
-    const btnZoomOut = document.getElementById('btnZoomOut');
 
     const modalBackdrop = document.getElementById('modalBackdrop');
     const btnCloseModal = document.getElementById('btnCloseModal');
@@ -620,12 +582,24 @@
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
 
+    // Controle de toque (1 dedo = girar, 2 dedos = pinça/zoom) e mouse
+    const activePointers = new Map();
     let dragging = false;
     let moved = false;
+    let pinchUsed = false;
+    let prevPinchDist = null;
     let startX = 0;
     let startY = 0;
     let targetRotY = 0;
     let targetRotX = 0;
+
+    function getPinchDistance() {
+      const pts = Array.from(activePointers.values());
+      if (pts.length < 2) return null;
+      const dx = pts[0].x - pts[1].x;
+      const dy = pts[0].y - pts[1].y;
+      return Math.hypot(dx, dy);
+    }
 
     function abrirModalFoto(index) {
       const item = FOTOS_ARIELA[index];
@@ -637,14 +611,36 @@
     }
 
     container.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      moved = false;
-      startX = e.clientX;
-      startY = e.clientY;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       tocarMusica();
+
+      if (activePointers.size === 2) {
+        dragging = false;
+        pinchUsed = true;
+        prevPinchDist = getPinchDistance();
+      } else if (activePointers.size === 1) {
+        dragging = true;
+        moved = false;
+        pinchUsed = false;
+        startX = e.clientX;
+        startY = e.clientY;
+      }
     });
 
     window.addEventListener('pointermove', (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2) {
+        const dist = getPinchDistance();
+        if (dist && prevPinchDist) {
+          const delta = prevPinchDist - dist;
+          targetCamZ = Math.max(3.8, Math.min(11.0, targetCamZ + delta * 0.014));
+        }
+        prevPinchDist = dist;
+        return;
+      }
+
       if (!dragging) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
@@ -657,7 +653,14 @@
     });
 
     window.addEventListener('pointerup', (e) => {
-      if (dragging && !moved) {
+      const wasSingleTap = dragging && !moved && !pinchUsed && activePointers.size === 1;
+      activePointers.delete(e.pointerId);
+
+      if (activePointers.size < 2) {
+        prevPinchDist = null;
+      }
+
+      if (wasSingleTap) {
         const rect = renderer.domElement.getBoundingClientRect();
         pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -670,22 +673,27 @@
           modalBackdrop.classList.add('open');
         }
       }
-      dragging = false;
+
+      if (activePointers.size === 0) {
+        dragging = false;
+        pinchUsed = false;
+      }
     });
 
-    // Zoom com roda do mouse e botões
+    window.addEventListener('pointercancel', (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) prevPinchDist = null;
+      if (activePointers.size === 0) {
+        dragging = false;
+        pinchUsed = false;
+      }
+    });
+
+    // Zoom com roda do mouse no computador
     container.addEventListener('wheel', (e) => {
       e.preventDefault();
-      targetCamZ = Math.max(4.2, Math.min(10.5, targetCamZ + e.deltaY * 0.004));
+      targetCamZ = Math.max(3.8, Math.min(11.0, targetCamZ + e.deltaY * 0.004));
     }, { passive: false });
-
-    btnZoomIn.addEventListener('click', () => {
-      targetCamZ = Math.max(4.2, targetCamZ - 0.8);
-    });
-
-    btnZoomOut.addEventListener('click', () => {
-      targetCamZ = Math.min(10.5, targetCamZ + 0.8);
-    });
 
     btnCenter.addEventListener('click', () => {
       targetRotY = 0;
