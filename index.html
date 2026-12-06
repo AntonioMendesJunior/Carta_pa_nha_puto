@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Parabéns Ariela pela conquista</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #2b0c14 0%, #14060b 58%, #080205 100%);
+      color: #fff8ea;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+    }
+
+    #scene3d {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #scene3d:active {
+      cursor: grabbing;
+    }
+
+    /* Mensagem central no topo */
+    .center-banner {
+      position: fixed;
+      top: 4.5vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      width: 92%;
+      max-width: 440px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .tag-diploma {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffd86b;
+      background: rgba(255, 204, 64, 0.12);
+      border: 1px solid rgba(255, 212, 84, 0.38);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .main-congrats {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.85rem, 6.2vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.12;
+      color: #fff7e0;
+      text-shadow: 0 4px 22px rgba(255, 196, 48, 0.28);
+    }
+
+    .subtitle-congrats {
+      margin-top: 4px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 3.6vw, 1.25rem);
+      color: rgba(255, 240, 200, 0.84);
+    }
+
+    /* Controles na base */
+    .bottom-bar {
+      position: fixed;
+      bottom: 4.5vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 92%;
+      max-width: 420px;
+    }
+
+    .btn-3d {
+      background: rgba(92, 16, 28, 0.45);
+      border: 1px solid rgba(255, 212, 84, 0.42);
+      color: #ffe99e;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .btn-3d:hover {
+      background: rgba(255, 204, 64, 0.22);
+      transform: translateY(-1px);
+    }
+
+    /* Modal da carta */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(8, 2, 5, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      max-width: 375px;
+      width: 100%;
+      background: linear-gradient(165deg, #2b0b14 0%, #140509 100%);
+      border: 1px solid rgba(255, 212, 84, 0.45);
+      border-radius: 20px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+    }
+
+    .modal-box .kicker {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: #ffd86b;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .modal-box h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.85rem;
+      color: #fff6dc;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .modal-box p {
+      font-size: 0.98rem;
+      line-height: 1.62;
+      color: rgba(255, 246, 224, 0.9);
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div id="scene3d"></div>
+
+  <header class="center-banner">
+    <span class="tag-diploma">Dama di Inglês kkk</span>
+    <h1 class="main-congrats">Parabéns pela conquista Ary</h1>
+    <p class="subtitle-congrats">Pelo teu diploma e por cada passo que tens dado(dissa de preguiça)</p>
+  </header>
+
+  <div class="bottom-bar">
+    <button type="button" class="btn-3d" id="btnCenter">Centralizar</button>
+    <button type="button" class="btn-3d" id="btnLetter">Ler carta</button>
+    <button type="button" class="btn-3d" id="btnMusic">Tocar música</button>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box">
+      <div class="kicker">Carta </div>
+      <h2 id="letterTitle">Só pa complementa</h2>
+      <p id="letterText">Escreve aqui a tua carta ou mensagem especial para o Zuala.</p>
+      <button type="button" class="btn-3d" id="btnCloseModal">Fechar</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // 1. FOTOS DA ARIELA (coloca os ficheiros na mesma pasta do index.html)
+    // =========================================================================
+    const FOTOS_ARIELA = [
+      'fotos/ft1.jpeg',
+      'fotos/ft2.jpeg',
+      'fotos/ft3.jpeg'
+    ];
+
+    // =========================================================================
+    // 2. CARTA / MENSAGEM PARA O ZUALA
+    // =========================================================================
+    const CARTA_ZUALA = {
+      titulo: 'Nha puto',
+      mensagem: 'Parabéns Mari, como eu tinha dito antes, aqui está a tua carta de pedido.E eu te peço uma única coisa, faça o que te faz feliz'
+     };
+     // =========================================================================
+// MÚSICA DE FUNDO (troca 'musica.mp3' pelo nome/caminho do teu ficheiro)
+// =========================================================================
+const MUSICA_URL = 'musica.mp4';
+
+const audio = new Audio(MUSICA_URL);
+audio.loop = true;
+audio.volume = 0.65;
+
+const btnMusic = document.getElementById('btnMusic');
+let userPausedMusic = false;
+
+function atualizarBotaoMusica() {
+  if (!btnMusic) return;
+  btnMusic.textContent = audio.paused ? 'Tocar música' : 'Pausar música';
+}
+
+async function tocarMusica(forcar = false) {
+  if (userPausedMusic && !forcar) return;
+  try {
+    await audio.play();
+    userPausedMusic = false;
+  } catch (err) {
+    // O navegador espera um toque/clique para liberar o som
+  }
+  atualizarBotaoMusica();
+}
+
+if (btnMusic) {
+  btnMusic.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (audio.paused) {
+      tocarMusica(true);
+    } else {
+      audio.pause();
+      userPausedMusic = true;
+      atualizarBotaoMusica();
+    }
+  });
+}
+
+audio.addEventListener('play', atualizarBotaoMusica);
+audio.addEventListener('pause', atualizarBotaoMusica);
+
+    document.getElementById('letterTitle').textContent = CARTA_ZUALA.titulo;
+    document.getElementById('letterText').textContent = CARTA_ZUALA.mensagem;
+
+    const container = document.getElementById('scene3d');
+    const btnCenter = document.getElementById('btnCenter');
+    const btnLetter = document.getElementById('btnLetter');
+    const btnCloseModal = document.getElementById('btnCloseModal');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0.35, 6.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    // Iluminação quente em amarelo/dourado e vermelho escuro
+    const ambient = new THREE.AmbientLight(0xffe7b3, 0.92);
+    scene.add(ambient);
+
+    const yellowKeyLight = new THREE.PointLight(0xffcf48, 2.7, 14);
+    yellowKeyLight.position.set(2.5, 2.8, 3.6);
+    scene.add(yellowKeyLight);
+
+    const darkRedRimLight = new THREE.PointLight(0x9e1528, 2.1, 14);
+    darkRedRimLight.position.set(-3.0, -1.5, -2.5);
+    scene.add(darkRedRimLight);
+
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    // 1. DIPLOMA ENROLADO NO CENTRO (com fita e selo em amarelo/ouro e detalhe vinho)
+    const diplomaGroup = new THREE.Group();
+    diplomaGroup.position.set(0, -0.15, 0);
+    diplomaGroup.rotation.z = 0.22;
+    diplomaGroup.rotation.y = -0.25;
+    worldGroup.add(diplomaGroup);
+
+    const scrollGeo = new THREE.CylinderGeometry(0.34, 0.34, 2.35, 36, 1, false);
+    scrollGeo.rotateZ(Math.PI * 0.5);
+    const scrollMat = new THREE.MeshStandardMaterial({
+      color: 0xfff3d1,
+      roughness: 0.52,
+      metalness: 0.02
+    });
+    const scrollMesh = new THREE.Mesh(scrollGeo, scrollMat);
+    diplomaGroup.add(scrollMesh);
+
+    const endHoleGeo = new THREE.CircleGeometry(0.24, 28);
+    const endHoleMat = new THREE.MeshStandardMaterial({ color: 0x691422, roughness: 0.75 });
+    const leftEnd = new THREE.Mesh(endHoleGeo, endHoleMat);
+    leftEnd.position.set(-1.176, 0, 0);
+    leftEnd.rotation.y = -Math.PI * 0.5;
+    diplomaGroup.add(leftEnd);
+
+    const rightEnd = new THREE.Mesh(endHoleGeo, endHoleMat);
+    rightEnd.position.set(1.176, 0, 0);
+    rightEnd.rotation.y = Math.PI * 0.5;
+    diplomaGroup.add(rightEnd);
+
+    const yellowRibbonMat = new THREE.MeshStandardMaterial({
+      color: 0xf4be2c,
+      roughness: 0.28,
+      metalness: 0.55
+    });
+    const ribbonBandGeo = new THREE.CylinderGeometry(0.365, 0.365, 0.22, 36, 1, true);
+    ribbonBandGeo.rotateZ(Math.PI * 0.5);
+    const ribbonBand = new THREE.Mesh(ribbonBandGeo, yellowRibbonMat);
+    diplomaGroup.add(ribbonBand);
+
+    const sealGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.09, 32);
+    sealGeo.rotateX(Math.PI * 0.5);
+    const sealMat = new THREE.MeshStandardMaterial({
+      color: 0x6e0d1c,
+      roughness: 0.35,
+      metalness: 0.35
+    });
+    const sealMesh = new THREE.Mesh(sealGeo, sealMat);
+    sealMesh.position.set(0, 0, 0.36);
+    diplomaGroup.add(sealMesh);
+
+    const bowGeo = new THREE.TorusGeometry(0.16, 0.045, 14, 28);
+    const bowLeft = new THREE.Mesh(bowGeo, yellowRibbonMat);
+    bowLeft.position.set(-0.14, 0.36, 0.14);
+    bowLeft.rotation.y = 0.4;
+    diplomaGroup.add(bowLeft);
+
+    const bowRight = new THREE.Mesh(bowGeo, yellowRibbonMat);
+    bowRight.position.set(0.14, 0.36, 0.14);
+    bowRight.rotation.y = -0.4;
+    diplomaGroup.add(bowRight);
+
+    // 2. CAPELO EM VERMELHO ESCURO COM BORLA AMARELA/DOURADA
+    const capGroup = new THREE.Group();
+    capGroup.position.set(0, 1.05, -0.1);
+    capGroup.rotation.set(0.22, 0.35, -0.08);
+    worldGroup.add(capGroup);
+
+    const darkRedCapMat = new THREE.MeshStandardMaterial({
+      color: 0x5c0b18,
+      roughness: 0.52,
+      metalness: 0.12
+    });
+
+    const boardGeo = new THREE.BoxGeometry(1.35, 0.05, 1.35);
+    const boardMesh = new THREE.Mesh(boardGeo, darkRedCapMat);
+    capGroup.add(boardMesh);
+
+    const crownGeo = new THREE.CylinderGeometry(0.38, 0.42, 0.28, 24);
+    const crownMesh = new THREE.Mesh(crownGeo, darkRedCapMat);
+    crownMesh.position.y = -0.14;
+    capGroup.add(crownMesh);
+
+    const buttonGeo = new THREE.SphereGeometry(0.06, 16, 16);
+    const buttonMesh = new THREE.Mesh(buttonGeo, yellowRibbonMat);
+    buttonMesh.position.y = 0.04;
+    capGroup.add(buttonMesh);
+
+    const tasselGeo = new THREE.CylinderGeometry(0.015, 0.045, 0.52, 12);
+    const tasselMesh = new THREE.Mesh(tasselGeo, yellowRibbonMat);
+    tasselMesh.position.set(0.55, -0.18, 0.55);
+    tasselMesh.rotation.z = 0.15;
+    capGroup.add(tasselMesh);
+
+    // 3. MOLDURAS LIMPAS PARA LEVAR FOTOS DA ARIELA (sem frases de exemplo)
+    function makeEmptyFrameTexture() {
+      const c = document.createElement('canvas');
+      c.width = 400;
+      c.height = 500;
+      const g = c.getContext('2d');
+      g.fillStyle = '#240810';
+      g.fillRect(0, 0, 400, 500);
+      g.strokeStyle = 'rgba(255, 212, 84, 0.45)';
+      g.lineWidth = 6;
+      g.strokeRect(22, 22, 356, 456);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const loader = new THREE.TextureLoader();
+    const photoConfigs = [
+      { pos: [-2.35, 0.15, 0.3], rotY: 0.42 },
+      { pos: [2.35, 0.15, 0.3], rotY: -0.42 },
+      { pos: [0, -1.55, 0.65], rotY: 0 }
+    ];
+
+    const photoMeshes = [];
+
+    photoConfigs.forEach((cfg, idx) => {
+      const frameGroup = new THREE.Group();
+      frameGroup.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+      frameGroup.rotation.y = cfg.rotY;
+
+      const borderGeo = new THREE.BoxGeometry(1.24, 1.54, 0.07);
+      const borderMat = new THREE.MeshStandardMaterial({
+        color: 0x4d0b16,
+        roughness: 0.42,
+        metalness: 0.25
+      });
+      const borderMesh = new THREE.Mesh(borderGeo, borderMat);
+      frameGroup.add(borderMesh);
+
+      const emptyTex = makeEmptyFrameTexture();
+      const imgMat = new THREE.MeshStandardMaterial({
+        map: emptyTex,
+        roughness: 0.38
+      });
+
+      const imgGeo = new THREE.PlaneGeometry(1.08, 1.36);
+      const imgMesh = new THREE.Mesh(imgGeo, imgMat);
+      imgMesh.position.z = 0.04;
+      frameGroup.add(imgMesh);
+
+      if (FOTOS_ARIELA[idx]) {
+        loader.load(FOTOS_ARIELA[idx], (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          imgMat.map = tex;
+          imgMat.needsUpdate = true;
+        });
+      }
+
+      worldGroup.add(frameGroup);
+      photoMeshes.push(frameGroup);
+    });
+
+    // 4. PARTÍCULAS EM AMARELO DOURADO
+    const count = 130;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 9;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 7;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 7;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const pMat = new THREE.PointsMaterial({
+      color: 0xffd86b,
+      size: 0.055,
+      transparent: true,
+      opacity: 0.72
+    });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let targetRotY = 0;
+    let targetRotX = 0;
+
+    container.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      tocarMusica();
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+      startX = e.clientX;
+      startY = e.clientY;
+
+      targetRotY += dx * 0.007;
+      targetRotX = Math.max(-0.45, Math.min(0.45, targetRotX + dy * 0.005));
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (dragging && !moved) {
+        modalBackdrop.classList.add('open');
+      }
+      dragging = false;
+    });
+
+    btnCenter.addEventListener('click', () => {
+      targetRotY = 0;
+      targetRotX = 0;
+    });
+
+    btnLetter.addEventListener('click', () => {
+      modalBackdrop.classList.add('open');
+      tocarMusica();
+    });
+
+    btnCloseModal.addEventListener('click', () => {
+      modalBackdrop.classList.remove('open');
+    });
+
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) modalBackdrop.classList.remove('open');
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const t0 = performance.now();
+    function animate(now) {
+      const t = (now - t0) / 1000;
+
+      worldGroup.rotation.y += (targetRotY - worldGroup.rotation.y) * 0.08;
+      worldGroup.rotation.x += (targetRotX - worldGroup.rotation.x) * 0.08;
+
+      diplomaGroup.position.y = -0.15 + Math.sin(t * 1.8) * 0.08;
+      diplomaGroup.rotation.y = -0.25 + Math.sin(t * 1.1) * 0.14;
+
+      capGroup.position.y = 1.05 + Math.cos(t * 1.6) * 0.07;
+      capGroup.rotation.y = 0.35 + Math.sin(t * 0.9) * 0.18;
+
+      photoMeshes.forEach((m, i) => {
+        m.position.y += Math.sin(t * 1.4 + i * 1.5) * 0.0008;
+      });
+
+      particles.rotation.y = t * 0.03;
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
